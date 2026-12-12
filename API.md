@@ -1,15 +1,10 @@
-# 相对时间表述接口草案
+# 相对时间表述接口
 
-建议导入名为 `time_relative`。以下为讨论用伪签名，未承诺 K ABI。
+导入 `time_relative`。以下函数使用调用者提供的输出缓冲区和显式时钟。
 
-```text
-humanize(input, options) -> Result
-relative_diagnostic(error) -> Diagnostic
-```
+- `humanize(now, target, locale, out)` 接受 UTC Unix 秒和 en 或 zh，追加截至周的最大完整单位。成功返回 0，超出公历 1–9999 年返回 1，语言不支持返回 2，失败保留输出。
+- `rel_time(delta, earlier, later, out)` 接受第二时刻减第一时刻的有符号 i64 纳秒差。正值使用 earlier，负值使用 later。空标签不留尾空格。小于一秒显示 now。按 30 天一月、360 天一年计算，满 18 个月显示 2 years，满 37 年显示 a long while。对应 [go-humanize 默认表](https://github.com/dustin/go-humanize/blob/v1.1.0/times.go)。
+- `certificate_window(start, end, now, nanos, result)` 接受三个 UTC Unix 秒值和当前秒内纳秒。成功返回 0。Window.status 依次检查尚未生效、已过期、距到期不足 120 天、正常。Window.expiry 是展示用 Unix 秒，尚未生效时取 start，其余取 end。Window.residual 始终按 end 减当前时刻算，饱和到 i64 纳秒边界。秒值超出上述年份、起止逆序或纳秒不在 0 至 999999999 时返回 3，保留 result。
+- `relative_diagnostic(rc)` 返回上述状态码的文本说明。
 
-| 契约 | 含义 |
-| --- | --- |
-| 输入 | 时刻与历法选项，首个夹具使用「为相对时间表述构造最小有效时刻与历法选项，调用 humanize。对照组覆盖闰日、负时间戳、跨日时刻」 |
-| 成功 | 返回带单位时间值，可按[验收用例](ACCEPTANCE.md)复核 |
-| 失败 | 保留错误分类和出错上下文。拒绝超范围日期和单位溢出 |
-| 生命周期 | 调用方持有输入。跨调用保存的数据须显式复制或转移所有权 |
+时间计算不承担证书信任验证和续期操作。
