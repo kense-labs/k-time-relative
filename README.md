@@ -1,9 +1,22 @@
 # k-time-relative
 
-**规划中 · Planned** · K0051 · P2 · [MIT](LICENSE)
+K0051 · 相对时间表述 · **实验性实现** · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
-K 语言的相对时间表述库，属于「基础库 / 时间与日历」。当前提供设计和验收计划，尚无可导入实现或已通过的测试。
+以两个 UTC Unix 秒值生成中英文相对时间，按已满的最大单位取整，支持秒、分、小时、天和周。范围是公历 1–9999 年，失败不追加。不推断自然月、夏令时或其他语言的复数规则。
 
-[独立设计](DESIGN.md) · [接口规划](API.md) · [验收用例](ACCEPTANCE.md) · [同领域清单](https://github.com/kense-labs/kense/tree/main/ecosystem/tracks/time.md) · [生态主仓库](https://github.com/kense-labs/kense/tree/main/ecosystem)
+## 使用与验证
 
-This is a proposed K library. No runtime or release is available yet.
+在消费项目运行 `k add kense-labs/k-time-relative` 和 `k lock`，然后在源码中使用 `import time_relative;`。
+
+[实现](time_relative.k) · [端到端示例](tests/e2e.k) · [验证记录与反例](verification/README.md)
+
+~~~sh
+k install --locked --offline
+k test --locked --offline
+k verify
+k build --locked --offline
+~~~
+
+3 个时钟锚点、14 个预列单位边界、过去和未来方向、3 个语言值。比对独立词组表、前后缀与失败保留。端到端另测跨年、闰日、极限时间差和越界。
+
+[设计](DESIGN.md)、[接口草案](API.md)和[验收规划](ACCEPTANCE.md)保留立项时的约定。已验证边界以当前证据为准。
