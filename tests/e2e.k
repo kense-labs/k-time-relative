@@ -23,5 +23,7 @@ fn main() {
     var long_text = str("");
     time_relative::rel_time(-9223372036854775807 - 1, "ago", "from now", long_text);
     assert(long_text[..] == "a long while from now");
+    assert(time_relative::certificate_window(0, 9223372037, 0, 100, w) == 0 && w.status == "OK");
+    assert(time_relative::certificate_window(0, 9223372037, 0, 200000000, w) == 0 && w.status == "OK");
     print("E2E OK");
 }

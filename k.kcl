@@ -1,6 +1,6 @@
 package {
     name = "time_relative"
-    version = "0.2.0"
+    version = "0.2.1"
     license = "MIT"
     edition = "2026"
     description = "K0051 K 相对时间表述 (基础库 / 时间与日历)"
